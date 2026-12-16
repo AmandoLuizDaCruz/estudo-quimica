@@ -198,6 +198,12 @@ window.QuimicaApp.data.trilha = {
   ],
 
   glossary: [
+    { term: 'Próton, Nêutron e Elétron', cat: 'Base', def: 'Prótons (+) e nêutrons (0) ficam no núcleo; elétrons (−) ficam na eletrosfera. Apenas os elétrons da última camada participam das reações químicas.' },
+    { term: 'Cátion (+) vs Ânion (−)', cat: 'Base', def: 'Cátion é o átomo que perdeu elétrons (ficou positivo — lembre do T de +). Ânion é o átomo que ganhou elétrons (ficou negativo).' },
+    { term: 'Metal vs Ametal na Tabela Periódica', cat: 'Base', def: 'Metais ocupam esquerda/centro da tabela e tendem a doar elétrons. Ametais ficam no canto superior direito (+ Hidrogênio!) e tendem a ganhar ou compartilhar elétrons.' },
+    { term: 'Hidrogênio (Simplificação Prática)', cat: 'Base', def: 'Apesar de estar na coluna 1 por ter Z=1, nas ligações químicas trate-o sempre como AMETAL (faz covalente com ametais e recebe e⁻ de metais em hidretos).' },
+    { term: 'Eletronegatividade (F-O-N-Cl-Br-I-S-C-P-H)', cat: 'Base', def: 'Força com que um átomo puxa elétrons em uma ligação química. O Flúor (F) é o campeão absoluto da tabela periódica.' },
+    { term: 'Mol (6,02 × 10²³)', cat: 'Base', def: 'O "pacotão" dos químicos (como uma dúzia = 12). 1 mol contém 6,02 × 10²³ partículas e pesa exatamente a Massa Molar (g) da Tabela Periódica.' },
     { term: 'Camada de Valência', cat: 'Ligações', def: 'Última camada eletrônica de um átomo; seus elétrons definem como ele faz ligações químicas.' },
     { term: 'Regra do Octeto', cat: 'Ligações', def: 'Tendência dos átomos representativos ficarem com 8 elétrons na valência (ou 2 na 1ª camada, como H/Li/He) para atingir configuração de gás nobre.' },
     { term: 'Ciclo de Born-Haber', cat: 'Ligações', def: 'Balanço termodinâmico passo a passo que prova que a ligação iônica ocorre pela grande redução de energia (ΔHtotal < 0) ao formar o cristal.' },

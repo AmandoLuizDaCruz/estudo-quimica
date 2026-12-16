@@ -494,8 +494,16 @@ window.QuimicaApp.labs.equilibrio = (function () {
   }
 
   return {
-    mount(container) {
+    mount(container, initialSub) {
+      if (initialSub && ['balanca', 'limitante'].includes(initialSub)) {
+        state.tab = initialSub;
+      } else {
+        state.tab = 'balanca';
+      }
       renderUI(container);
+      container.querySelectorAll('[data-qtab]').forEach(b => b.classList.toggle('active', b.dataset.qtab === state.tab));
+      container.querySelector('#eq-balanca-pane').style.display = state.tab === 'balanca' ? 'block' : 'none';
+      container.querySelector('#eq-limitante-pane').style.display = state.tab === 'limitante' ? 'grid' : 'none';
       state.active = true;
       loop();
     },

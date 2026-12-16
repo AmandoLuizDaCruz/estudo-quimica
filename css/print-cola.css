@@ -1,19 +1,20 @@
 /* ==========================================================================
-   Impressão Limpa — Cola de Prova (PDF / Papel)
+   Impressão Limpa — Cola de Prova (PDF / Papel) — Tema Claro IFSULDEMINAS
    ========================================================================== */
 @media print {
   body {
     background: #ffffff !important;
+    background-image: none !important;
     color: #000000 !important;
-    font-size: 11pt;
+    font-size: 10.5pt;
   }
 
-  .sidebar,
-  .topbar,
+  .bg-dots,
+  .top-ribbon,
   .cola-toolbar,
-  .mobile-menu-btn,
-  .sidebar-backdrop,
+  .demo-modal-backdrop,
   .modal-backdrop,
+  .sidebar-backdrop,
   .no-print,
   .view-section:not(#view-cola) {
     display: none !important;
@@ -23,11 +24,7 @@
     display: block !important;
   }
 
-  .main-area {
-    margin-left: 0 !important;
-  }
-
-  .page-content {
+  .app-main {
     padding: 0 !important;
     max-width: 100% !important;
   }
@@ -35,8 +32,8 @@
   .page-hero {
     background: #f8fafc !important;
     border: 1px solid #cbd5e1 !important;
-    padding: 12px 16px !important;
-    margin-bottom: 14px !important;
+    padding: 10px 14px !important;
+    margin-bottom: 12px !important;
   }
 
   .cola-grid {
@@ -51,22 +48,11 @@
     break-inside: avoid;
     page-break-inside: avoid;
     padding: 10px 12px !important;
-    color: #000 !important;
+    box-shadow: none !important;
   }
 
   .mem-secret {
     filter: none !important;
     background: transparent !important;
-  }
-
-  .formula-box, .mnemonic-banner {
-    background: #f1f5f9 !important;
-    color: #000 !important;
-    border-color: #64748b !important;
-  }
-
-  .chem-table th {
-    background: #e2e8f0 !important;
-    color: #000 !important;
   }
 }

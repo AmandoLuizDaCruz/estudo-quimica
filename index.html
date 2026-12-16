@@ -3,191 +3,147 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Química Pro — Ligações Químicas & Eletroquímica Interativa</title>
+  <title>Química Teórica • Guia Interativo — IFSULDEMINAS Poços de Caldas</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/print-cola.css">
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Backdrop mobile -->
-    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="bg-dots"></div>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <div class="brand-icon">⚛️</div>
-        <div class="brand-text">
-          <h1>Química Pro</h1>
-          <span>Eng. da Computação • Prova</span>
+  <!-- TOP RIBBON OFICIAL IFSULDEMINAS (4 ETAPAS CLARAS) -->
+  <header class="top-ribbon">
+    <button class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Abrir lista de aulas">☰</button>
+
+    <div class="if-brand">
+      <img src="assets/logo-ifsuldeminas.svg" alt="IFSULDEMINAS Campus Poços de Caldas">
+      <div class="if-brand-text">
+        <h1>Química Teórica</h1>
+        <span>IFSULDEMINAS • Eng. da Computação</span>
+      </div>
+    </div>
+
+    <nav class="main-stage-tabs" aria-label="Etapas do estudo">
+      <button class="stage-tab active" data-view="aulas">
+        <span>📖 1. Aulas (Teoria)</span>
+        <span class="stage-badge">14</span>
+      </button>
+      <button class="stage-tab" data-view="cola">
+        <span>📋 2. Cola de Prova</span>
+      </button>
+      <button class="stage-tab" data-view="jogos">
+        <span>🎮 3. Jogos</span>
+        <span class="stage-badge">5</span>
+      </button>
+      <button class="stage-tab" data-view="prova">
+        <span>📝 4. Prova Final</span>
+        <span class="stage-badge">10 Q</span>
+      </button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="global-search" placeholder="Buscar (ex: metal, CRAO, sp2, Faraday)...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+      <button class="btn btn-sm" id="btn-glossary">📚 Glossário</button>
+    </div>
+
+    <div class="top-ribbon-progress" id="top-ribbon-progress" style="width:0%"></div>
+  </header>
+
+  <main class="app-main">
+    <!-- ================================================================
+         ETAPA 1: AULAS GUIADAS (TEORIA ROBUSTA + DEMOS EM MODAL + YOUTUBE)
+         ================================================================ -->
+    <section id="view-aulas" class="view-section active">
+      <div class="course-shell">
+        <aside class="course-sidebar" id="course-sidebar">
+          <div class="course-sidebar-head">
+            <h2>🌱 Trilha de Aulas (Do Zero à Prova)</h2>
+            <div class="progress-row">
+              <span>Seu Progresso</span>
+              <span id="course-progress-text">0/14 aulas (0%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="course-progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="course-toc-scroll" id="course-toc-scroll"></div>
+        </aside>
+
+        <article class="lesson-reader" id="lesson-reader"></article>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ETAPA 2: COLA DE PROVA (REVISÃO CIRÚRGICA & IMPRESSÃO)
+         ================================================================ -->
+    <section id="view-cola" class="view-section">
+      <div class="page-hero">
+        <h2>📋 Cola de Prova — O Que Levar na Ponta da Língua</h2>
+        <p>Todos os macetes, tabelas e fórmulas essenciais em um só lugar. Use o <strong>Modo Testar Memória</strong> para esconder as respostas e clicar em cada item para conferir — ou imprima em PDF limpo!</p>
+      </div>
+
+      <div class="cola-toolbar">
+        <div class="preset-pills">
+          <button class="preset-btn active" data-cfilter="all">Tudo</button>
+          <button class="preset-btn" data-cfilter="base">🗺️ Base & Tabela</button>
+          <button class="preset-btn" data-cfilter="lig">⚛️ Ligações Químicas</button>
+          <button class="preset-btn" data-cfilter="ele">⚡ Eletroquímica</button>
+          <button class="preset-btn" data-cfilter="est">⚖️ Estequiometria</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-amber" id="btn-toggle-memory">🧠 Modo Testar Memória (Ocultar)</button>
+          <button class="btn btn-sm" id="btn-print-cola">🖨️ Imprimir / Salvar PDF</button>
         </div>
       </div>
 
-      <nav class="sidebar-nav">
-        <div class="nav-group-label">Estudo Construído</div>
-        <button class="nav-btn active" data-view="trilha">
-          <span class="nav-ico">🌱</span>
-          <span>Trilha Construída</span>
-          <span class="nav-badge">Base</span>
-        </button>
-        <button class="nav-btn ele" data-view="cola">
-          <span class="nav-ico">📋</span>
-          <span>Cola de Prova</span>
-          <span class="nav-badge">Decoreba</span>
-        </button>
-        <button class="nav-btn" data-view="teoria">
-          <span class="nav-ico">📖</span>
-          <span>Apostila Enxuta</span>
-          <span class="nav-badge">Séria</span>
-        </button>
+      <div class="cola-grid" id="cola-grid"></div>
+    </section>
 
-        <div class="nav-group-label">Laboratórios Animados</div>
-        <button class="nav-btn" data-view="labs" data-sub="ligacoes">
-          <span class="nav-ico">⚡</span>
-          <span>Ligações & Curva H₂</span>
-        </button>
-        <button class="nav-btn" data-view="labs" data-sub="vsepr">
-          <span class="nav-ico">🧊</span>
-          <span>Cadeias & VSEPR 3D</span>
-        </button>
-        <button class="nav-btn tom" data-view="labs" data-sub="tom">
-          <span class="nav-ico">💻</span>
-          <span>TOM & Bandas</span>
-        </button>
-        <button class="nav-btn ele" data-view="labs" data-sub="pilha">
-          <span class="nav-ico">🔋</span>
-          <span>Pilhas & E°cel</span>
-        </button>
-        <button class="nav-btn ele" data-view="labs" data-sub="eletrolise">
-          <span class="nav-ico">🧪</span>
-          <span>Eletrólise & Faraday</span>
-        </button>
-        <button class="nav-btn est" data-view="labs" data-sub="equilibrio">
-          <span class="nav-ico">⚖️</span>
-          <span>Equilíbrio & Limitante</span>
-        </button>
-
-        <div class="nav-group-label">Prática & Prova</div>
-        <button class="nav-btn est" data-view="jogos" data-sub="nox">
-          <span class="nav-ico">🎮</span>
-          <span>Mini-Jogos</span>
-          <span class="nav-badge">4 Jogos</span>
-        </button>
-        <button class="nav-btn ele" data-view="jogos" data-sub="simulado">
-          <span class="nav-ico">📝</span>
-          <span>Simulado de Prova</span>
-          <span class="nav-badge">36 Q</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="progress-mini-header">
-          <span>Domínio da Trilha</span>
-          <span id="global-progress-text">0/15 (0%)</span>
-        </div>
-        <div class="progress-bar-track">
-          <div class="progress-bar-fill" id="global-progress-fill" style="width:0%"></div>
-        </div>
+    <!-- ================================================================
+         ETAPA 3: JOGOS DE TREINO (PRÁTICA EXTRA DE CONCEITOS SOLTOS)
+         ================================================================ -->
+    <section id="view-jogos" class="view-section">
+      <div class="page-hero">
+        <h2>🎮 Jogos de Treino — Fixação Rápida Pós-Teoria</h2>
+        <p>Já leu as aulas e assistiu às demonstrações? Use estes 5 mini-jogos rápidos para deixar Metal/Ametal, NOX, CRAO, Geometrias e Balanceamento no piloto automático antes da Prova Final!</p>
       </div>
-    </aside>
 
-    <!-- MAIN CONTENT -->
-    <div class="main-area">
-      <header class="topbar">
-        <button class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Menu">☰</button>
-        <div class="search-wrap">
-          <span class="search-icon">🔍</span>
-          <input type="text" class="search-input" id="global-search" placeholder="Buscar conceito (ex: CRAO, sp2, Faraday, O2, Born-Haber, band gap)...">
-          <div class="search-results" id="search-results"></div>
-        </div>
-        <div class="topbar-actions">
-          <button class="icon-btn" id="btn-glossary">📚 Glossário</button>
-          <button class="icon-btn" id="btn-theme">☀️ Claro</button>
-        </div>
-      </header>
+      <div class="tab-bar" id="game-tabs">
+        <button class="tab-btn active" data-game="tabela">🗺️ Metal ou Ametal?</button>
+        <button class="tab-btn ele" data-game="nox">⚡ NOX Relâmpago</button>
+        <button class="tab-btn ele" data-game="redox">🧭 Radar Redox</button>
+        <button class="tab-btn" data-game="match">🧬 Match Molecular</button>
+        <button class="tab-btn est" data-game="bal">⚖️ Balanceamento Express</button>
+      </div>
 
-      <main class="page-content">
-        <!-- VIEW 1: TRILHA CONSTRUÍDA -->
-        <section id="view-trilha" class="view-section active">
-          <div class="page-hero">
-            <span class="pill pill-lig" style="margin-bottom:8px;">Prof. Dr. Carlos Alberto F. J. Vianna • Química Teórica</span>
-            <h2>Conhecimento Construído: Da Regra-Mãe às Ramificações</h2>
-            <p>Comece entendendo <strong>1 ideia raiz</strong> de cada matéria — exatamente como a tabelinha de Mendel na genética — e veja como todos os outros conceitos nascem dela. Marque os tópicos conforme for dominando!</p>
-          </div>
-          <div id="trilha-content"></div>
-        </section>
+      <div id="game-host"></div>
+    </section>
 
-        <!-- VIEW 2: COLA DE PROVA -->
-        <section id="view-cola" class="view-section">
-          <div class="page-hero">
-            <h2>📋 Cola de Prova — O Que Levar na Ponta da Língua</h2>
-            <p>Tudo que precisa estar decorado na hora da prova em um único lugar. Ative o <strong>Modo Testar Memória</strong> para esconder as respostas e clicar em cada item para conferir!</p>
-          </div>
+    <!-- ================================================================
+         ETAPA 4: PROVA FINAL (SORTEIO DE 10 QUESTÕES DE UM BANCO DE 66!)
+         ================================================================ -->
+    <section id="view-prova" class="view-section">
+      <div class="page-hero">
+        <h2>📝 Prova Final — Sorteio de 10 Questões (Banco de 66!)</h2>
+        <p>A etapa final! Quando já tiver passado pelas aulas, vídeos, demonstrações e jogos, sorteie <strong>10 questões novas</strong> a cada tentativa para testar seu domínio real sem decorar o gabarito.</p>
+      </div>
 
-          <div class="cola-toolbar">
-            <div class="preset-pills">
-              <button class="preset-btn active" data-cfilter="all">Tudo</button>
-              <button class="preset-btn" data-cfilter="lig">⚛️ Ligações Químicas</button>
-              <button class="preset-btn" data-cfilter="ele">⚡ Eletroquímica</button>
-              <button class="preset-btn" data-cfilter="est">⚖️ Base Quantitativa</button>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-sm btn-amber" id="btn-toggle-memory">🧠 Modo Testar Memória (Ocultar)</button>
-              <button class="btn btn-sm" id="btn-print-cola">🖨️ Imprimir / PDF</button>
-            </div>
-          </div>
+      <div id="prova-host"></div>
+    </section>
+  </main>
 
-          <div class="cola-grid" id="cola-grid"></div>
-        </section>
-
-        <!-- VIEW 3: APOSTILA ENXUTA -->
-        <section id="view-teoria" class="view-section">
-          <div class="page-hero">
-            <h2>📖 Apostila Enxuta — Leitura Séria, Direta e Resolvida</h2>
-            <p>Matéria completa sem enrolação, integrando todos os slides da disciplina com os <strong>exercícios resolvidos passo a passo</strong> e alertas de pegadinhas de prova.</p>
-          </div>
-          <div class="theory-layout">
-            <aside class="theory-toc" id="theory-toc"></aside>
-            <div id="theory-body"></div>
-          </div>
-        </section>
-
-        <!-- VIEW 4: LABORATÓRIOS ANIMADOS -->
-        <section id="view-labs" class="view-section">
-          <div class="page-hero">
-            <h2>🔬 Laboratórios Visuais & Animados</h2>
-            <p>Veja elétrons sendo transferidos e compartilhados, cadeias carbônicas e ligações σ/π se montando, moléculas 3D girando, bandas de energia reagindo ao calor, pilhas e eletrólises em ação, e o equilíbrio de Lavoisier na balança!</p>
-          </div>
-
-          <div class="tab-bar" id="lab-tabs">
-            <button class="tab-btn active" data-lab="ligacoes">⚡ 1. Ligações & H₂</button>
-            <button class="tab-btn" data-lab="vsepr">🧊 2. Cadeias & VSEPR 3D</button>
-            <button class="tab-btn tom" data-lab="tom">💻 3. TOM & Bandas</button>
-            <button class="tab-btn ele" data-lab="pilha">🔋 4. Pilhas & E°cel</button>
-            <button class="tab-btn ele" data-lab="eletrolise">🧪 5. Eletrólise & Faraday</button>
-            <button class="tab-btn est" data-lab="equilibrio">⚖️ 6. Equilíbrio & Limitante</button>
-          </div>
-
-          <div id="lab-host"></div>
-        </section>
-
-        <!-- VIEW 5: JOGOS & SIMULADO -->
-        <section id="view-jogos" class="view-section">
-          <div class="page-hero">
-            <h2>🎮 Jogos de Fixação & Simulado Estilo Prova</h2>
-            <p>Teste seu reflexo com os 4 mini-jogos rápidos para fixar NOX, CRAO, VSEPR e Balanceamento, ou encare o <strong>Simulado de 36 questões</strong> com diagnóstico automático dos pontos fracos.</p>
-          </div>
-
-          <div class="tab-bar" id="game-tabs">
-            <button class="tab-btn active ele" data-game="nox">⚡ NOX Relâmpago</button>
-            <button class="tab-btn ele" data-game="redox">🧭 Radar Redox</button>
-            <button class="tab-btn" data-game="match">🧬 Match Molecular</button>
-            <button class="tab-btn est" data-game="bal">⚖️ Balanceamento Express</button>
-            <button class="tab-btn tom" data-game="simulado">📝 Simulado Completo (36 Q)</button>
-          </div>
-
-          <div id="game-host"></div>
-        </section>
-      </main>
+  <!-- MODAL AMPLO DE DEMONSTRAÇÃO INTERATIVA (NUNCA PRENDE O ALUNO!) -->
+  <div class="demo-modal-backdrop" id="demo-modal-backdrop">
+    <div class="demo-modal-shell">
+      <div class="demo-modal-head">
+        <h3 id="demo-modal-title">🔬 Demonstração Interativa</h3>
+        <button class="btn btn-danger btn-sm" id="btn-close-demo">✕ Fechar e Voltar para a Aula</button>
+      </div>
+      <div class="demo-modal-body" id="demo-modal-body"></div>
     </div>
   </div>
 
@@ -195,22 +151,25 @@
   <div class="modal-backdrop" id="glossary-modal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 style="margin:0;font-size:1.1rem;">📚 Glossário Rápido de Química Teórica</h3>
+        <h3 style="margin:0;font-size:1.08rem;color:var(--if-green);">📚 Glossário Rápido — Química Teórica</h3>
         <button class="btn btn-sm" id="btn-close-glossary">✕ Fechar</button>
       </div>
       <div class="modal-body">
-        <input type="text" class="search-input" id="glossary-search" placeholder="Filtrar termo (ex: CRAO, TOM, Born-Haber, Band Gap)..." style="padding-left:14px;margin-bottom:14px;">
+        <input type="text" class="search-input" id="glossary-search" placeholder="Filtrar termo (ex: Metal, Ametal, CRAO, TOM, Mol)..." style="padding-left:14px;margin-bottom:14px;">
         <div id="glossary-list"></div>
       </div>
     </div>
   </div>
 
-  <!-- SCRIPTS (Funciona 100% offline via file:// ou servidor local) -->
+  <!-- SCRIPTS (100% offline via file:// ou servidor local / GitHub Pages) -->
   <script defer src="js/data/trilha-data.js"></script>
+  <script defer src="js/data/aulas-parte1.js"></script>
+  <script defer src="js/data/aulas-parte2.js"></script>
   <script defer src="js/data/cola-data.js"></script>
-  <script defer src="js/data/teoria-data.js"></script>
   <script defer src="js/data/questoes-data.js"></script>
+  <script defer src="js/data/questoes-extra.js"></script>
 
+  <script defer src="js/labs/lab-tabela.js"></script>
   <script defer src="js/labs/lab-ligacoes.js"></script>
   <script defer src="js/labs/lab-vsepr.js"></script>
   <script defer src="js/labs/lab-tom-bandas.js"></script>

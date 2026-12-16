@@ -65,7 +65,7 @@ window.QuimicaApp.labs.eletrolise = (function () {
           <div class="readout-box">
             <div class="readout-label">Sinais dos Polos (INVERTIDOS da Pilha!)</div>
             <div class="readout-val" style="font-size:.86rem;">
-              <span style="color:#fda4af;">Ânodo (+) = Oxida ânions</span> &nbsp;|&nbsp; <span style="color:#7dd3fc;">Cátodo (−) = Reduz cátions</span>
+              <span style="color:var(--accent-rose);">Ânodo (+) = Oxida ânions</span> &nbsp;|&nbsp; <span style="color:var(--accent-cyan);">Cátodo (−) = Reduz cátions</span>
             </div>
           </div>
           <div class="lab-explain" id="el-cell-explain"></div>
@@ -555,8 +555,18 @@ window.QuimicaApp.labs.eletrolise = (function () {
   }
 
   return {
-    mount(container) {
+    mount(container, initialSub) {
+      if (initialSub && ['cell', 'faraday', 'corrosao'].includes(initialSub)) {
+        state.tab = initialSub;
+      } else {
+        state.tab = 'cell';
+      }
       renderUI(container);
+      // Sync visible subtab
+      container.querySelectorAll('[data-etab]').forEach(b => b.classList.toggle('active', b.dataset.etab === state.tab));
+      container.querySelector('#el-cell-pane').style.display = state.tab === 'cell' ? 'grid' : 'none';
+      container.querySelector('#el-faraday-pane').style.display = state.tab === 'faraday' ? 'grid' : 'none';
+      container.querySelector('#el-corrosao-pane').style.display = state.tab === 'corrosao' ? 'grid' : 'none';
       state.active = true;
       loop();
     },

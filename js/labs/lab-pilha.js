@@ -186,9 +186,9 @@ window.QuimicaApp.labs.pilha = (function () {
     container.querySelector('#pilha-iupac').textContent = info.iupac;
 
     container.querySelector('#pilha-eqs').innerHTML = `
-      <div style="color:#fda4af;"><strong>Ânodo (−) Oxida:</strong> ${info.semiAn}</div>
-      <div style="color:#7dd3fc;margin-top:4px;"><strong>Cátodo (+) Reduz:</strong> ${info.semiCat}</div>
-      <div style="color:#86efac;margin-top:6px;border-top:1px solid var(--border);padding-top:5px;"><strong>Global:</strong> ${info.global}</div>
+      <div style="color:var(--accent-rose);"><strong>Ânodo (−) Oxida:</strong> ${info.semiAn}</div>
+      <div style="color:var(--accent-cyan);margin-top:4px;"><strong>Cátodo (+) Reduz:</strong> ${info.semiCat}</div>
+      <div style="color:var(--if-green);margin-top:6px;border-top:1px solid var(--border);padding-top:5px;"><strong>Global:</strong> ${info.global}</div>
       <div style="color:var(--text-muted);margin-top:4px;">E°cel = (${info.cathode.E >= 0 ? '+' : ''}${info.cathode.E.toFixed(2)}) − (${info.anode.E >= 0 ? '+' : ''}${info.anode.E.toFixed(2)}) = +${info.fem.toFixed(2)} V</div>
     `;
   }

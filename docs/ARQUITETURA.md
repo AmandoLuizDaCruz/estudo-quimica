@@ -1,83 +1,54 @@
-# 🏗️ Arquitetura Técnica — Química Pro
+# 🏗️ Arquitetura Técnica — Química Teórica (IFSULDEMINAS)
 
-Este documento descreve as decisões de arquitetura, a organização dos módulos JavaScript/CSS e como adicionar novos conteúdos, questões ou simulações ao projeto.
-
----
-
-## 1. Princípios de Design
-
-- **Zero dependências / Offline-first:** Nenhuma biblioteca externa (React, CDN, bundlers ou Node.js) é necessária. O projeto abre diretamente via protocolo `file://` ou servido por qualquer HTTP estático (Python, Nginx, GitHub Pages).
-- **Namespace global determinístico:** Em vez de ES Modules (`type="module"`), que sofrem bloqueio de CORS ao abrir `index.html` via `file://`, todos os scripts compartilham um único namespace estruturado:
-  ```js
-  window.QuimicaApp = {
-    data:  { trilha, cola, teoria, questoes },
-    labs:  { ligacoes, vsepr, tom, pilha, eletrolise, equilibrio },
-    games: { minigames, simulado },
-    navigate(view, subTarget)
-  };
-  ```
-- **Separação clara entre Dados, Renderização e Simulação:**
-  - `js/data/*`: conteúdo puramente declarativo (fácil de revisar, corrigir ou expandir sem tocar na lógica da UI).
-  - `js/labs/*`: cada laboratório é um módulo IIFE autônomo expondo estritamente `{ mount(container), unmount() }`.
-  - `js/games/*`: motores de prática ativa e avaliação.
-  - `js/app.js`: roteador de views, índice de busca global, glossário, tema e persistência.
+Este documento detalha o design system claro, o fluxo de navegação linear, o ciclo de vida dos modais de demonstração e o algoritmo de sorteio da Prova Final.
 
 ---
 
-## 2. Ciclo de Vida dos Laboratórios Animados
+## 1. Identidade Visual ("Daylight Crisp Academic")
 
-Para evitar vazamento de memória ou múltiplos loops `requestAnimationFrame` rodando em segundo plano quando o usuário muda de aba:
-
-1. Ao entrar em um laboratório (`openLab(labKey)`), `app.js` chama `unmount()` no laboratório anterior (que define `state.active = false` e executa `cancelAnimationFrame(state.rafId)`).
-2. Em seguida, chama `mount(hostElement)` no novo laboratório, que injeta os controles HTML, obtém os contextos Canvas 2D e inicia um único loop `requestAnimationFrame`.
-3. Ao sair da seção **Laboratórios Animados** para outra view (como Apostila ou Simulado), `unmountActiveLab()` pausa imediatamente o loop ativo, economizando CPU/bateria.
-
-### Motor 3D VSEPR (Sem WebGL)
-O visualizador 3D em `js/labs/lab-vsepr.js` implementa projeção perspectiva própria sobre Canvas 2D:
-- Vetores unitários 3D definem ligantes e pares isolados.
-- Rotações matriciais em torno dos eixos `X` e `Y` respondem ao arraste de mouse/toque ou à auto-rotação.
-- Ordenação por profundidade (*Painter's Algorithm* pelo eixo `z`) garante sobreposição visual correta entre ligações, esferas sombreadas com gradiente radial especular e lobos de pares isolados.
+Adota a estética oficial utilizada no **Seminário de Química do IFSULDEMINAS — Campus Poços de Caldas**:
+- **100% Tema Claro de Alto Contraste (WCAG AAA):** fundo `#f4f7fb` com pontilhado sutil, superfícies brancas `#ffffff`, texto `#0b1220` / `#1e293b`, fonte principal `Tahoma` + `JetBrains Mono` para fórmulas.
+- **Paleta institucional:** verde IFSULDEMINAS (`#15803d` / `#2f9e41`) e vermelho (`#d92626`), combinados com acentos semânticos em modo claro (ciano `#0e7490`, índigo `#4338ca`, âmbar `#b45309`, violeta `#6d28d9`, rosa `#be123c`).
 
 ---
 
-## 3. Persistência no Navegador (`localStorage`)
+## 2. Arquitetura Zero-Dependências & Fluxo de 4 Etapas
 
-Todas as chaves usam o prefixo `qpro_`:
+Para rodar diretamente ao dar duplo clique em `index.html` (`file://`) ou via GitHub Pages sem build step, todos os módulos compartilham `window.QuimicaApp`:
 
-| Chave | Tipo | Finalidade |
-|---|---|---|
-| `qpro_done_nodes` | `JSON string[]` | IDs dos ramos da Trilha marcados como dominados |
-| `qpro_theme` | `'dark' \| 'light'` | Preferência de tema visual |
-| `qpro_best_nox`, `qpro_best_redox`, `qpro_best_match`, `qpro_best_bal` | `number` | Recordes individuais dos 4 mini-jogos |
-| `qpro_last_simulado` | `string` | Resumo do último simulado finalizado (nota, % e tempo) |
-
----
-
-## 4. Impressão da Cola de Prova (`css/print-cola.css`)
-
-A folha de estilo `@media print`:
-- Oculta sidebar, topbar, barra de ferramentas, modais e todas as views exceto `#view-cola`.
-- Reorganiza os cards em 2 colunas com `break-inside: avoid` para evitar cortes no meio de tabelas ou fórmulas.
-- Remove automaticamente o desfoque do **Modo Testar Memória** (`.mem-secret`) para que o PDF/papel impresso contenha todas as respostas legíveis.
-
----
-
-## 5. Como Expandir o Projeto
-
-### Adicionar novas questões ao Simulado
-Edite `js/data/questoes-data.js` e adicione objetos ao array `simulado`:
 ```js
-{
-  id: 'q37',
-  topic: 'eletroquimica', // 'ligacoes' | 'eletroquimica' | 'estequiometria'
-  subtopic: 'Nome do Subtema',
-  colaId: 'cola-faraday', // ID de um card em cola-data.js para link de revisão
-  q: 'Enunciado da questão?',
-  opts: ['Opção A', 'Opção B', 'Opção C', 'Opção D'],
-  ans: 0, // Índice (0 a 3) da alternativa correta
-  exp: 'Resolução comentada passo a passo.'
-}
+window.QuimicaApp = {
+  data:  { modules, trilha, cola, questoes },
+  labs:  { tabela, ligacoes, vsepr, tom, pilha, eletrolise, equilibrio },
+  games: { minigames, simulado },
+  navigate(view, subTarget) // 'aulas' | 'cola' | 'jogos' | 'prova'
+};
 ```
 
-### Adicionar novos cards na Cola de Prova
-Em `js/data/cola-data.js`, envolva os termos-chave com `<span class="mem-secret">...</span>` para que eles funcionem automaticamente com o **Modo Testar Memória**.
+### Demonstrações em Modal (Sem Tirar o Estudante da Aula)
+Cada aula teórica embute cards `.demo-launch-card` com `data-open-demo="<labKey>"` e opcional `data-demo-sub="<subTab>"`.
+1. Ao clicar, `openDemoModal()` abre `#demo-modal-backdrop` sobre a aula, congela o scroll de fundo e chama `App.labs[labKey].mount(host, subTab)`.
+2. Ao clicar em **"✕ Fechar e Voltar para a Aula"** (ou pressionar `ESC`), `closeDemoModal()` executa `unmount()` (cancelando o `requestAnimationFrame`) e devolve o estudante exatamente ao ponto de leitura anterior.
+
+---
+
+## 3. Motor da Prova Final (Sorteio Inteligente de 10 Questões)
+
+Em `js/games/simulado.js`:
+- O banco total soma **66 questões únicas** (`questoes-data.js` + `questoes-extra.js`), cada uma associada a `topic`, `lessonId` e `colaId`.
+- Na opção **Prova Completa**, `drawTenQuestions('completa')` sorteia exatamente **10 questões balanceadas** (1 Base/Tabela + 4 Ligações + 4 Eletroquímica + 1 Estequiometria).
+- A função `smartPick()` consulta `localStorage.qpro_recent_qids` (últimas 30 questões sorteadas) e prioriza questões inéditas, evitando repetições entre provas consecutivas.
+- Ao entregar a prova, cada questão errada gera um card de diagnóstico com botão direto para reabrir a **aula exata (`lessonId`)** onde o conceito é ensinado.
+
+---
+
+## 4. Chaves de Persistência (`localStorage`)
+
+| Chave | Finalidade |
+|---|---|
+| `qpro_current_lesson` | Última aula aberta pelo estudante |
+| `qpro_done_lessons` | Array de IDs das aulas marcadas como concluídas (`0..14`) |
+| `qpro_games_played` | Array dos mini-jogos já completados (`0..5`) |
+| `qpro_best_<jogo>` | Recorde individual em cada um dos 5 mini-jogos |
+| `qpro_recent_qids` | Últimos 30 IDs sorteados para evitar repetição na Prova Final |
+| `qpro_exam_history` | Histórico das últimas 10 provas finais (nota, foco e tempo) |

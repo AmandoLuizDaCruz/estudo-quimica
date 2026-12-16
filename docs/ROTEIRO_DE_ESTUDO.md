@@ -1,51 +1,33 @@
 # 🧭 Roteiro de Estudo & Mapeamento dos Slides
 
-Este guia resume a estratégia pedagógica da plataforma e mapeia exatamente onde cada conteúdo dos slides da disciplina de **Química Teórica** está coberto no site.
+Guia de uso recomendado para aproveitar a plataforma na ordem ideal de construção do conhecimento.
 
 ---
 
-## 1. Filosofia: Conhecimento Construído (Regra-Mãe → Ramificações)
+## 1. Ordem Recomendada de Estudo
 
-Estudar química decorando fórmulas isoladas falha sob pressão de prova. A plataforma organiza cada bloco a partir de **1 princípio fundamental**:
-
-1. **Ligações Químicas:** *Átomos usam a camada de valência para reduzir sua energia potencial.*
-   - Transferiu e⁻ → **Iônica** (Born-Haber, retículo, energia de rede).
-   - Compartilhou pares → **Covalente** (curva do H₂, Lewis, ordem/comprimento) → **TLV/Hibridização** (`sp³`, `sp²`, `sp`, `σ`/`π`, ressonância) → **VSEPR 3D**.
-   - Deslocalizou na molécula inteira → **TOM** (`σ` vs `σ*`, Ordem de Ligação, Paramagnetismo do `O₂`) → escalado para o cristal → **Teoria de Bandas** (Metal, Semicondutor, Isolante).
-2. **Eletroquímica:** *Alguém perde e⁻ (Oxida, NOX sobe, Ânodo) e alguém ganha (Reduz, NOX desce, Cátodo) — Regra **CRAO**.*
-   - Espontânea (`ΔE° > 0`) → **Pilha** (Ânodo `−`, Cátodo `+`, Ponte Salina, tabela `E°red`, baterias, proteção catódica).
-   - Forçada por Fonte CC → **Eletrólise** (polos invertem: Cátodo `−`, Ânodo `+`; ígnea vs aquosa; Leis de Faraday `Q = i·t`).
-3. **Balanceamento & Estequiometria:** *Conservação da massa (Lavoisier) + Ponte do Mol (`1 mol = MM = 6,02×10²³ = 22,4 L`).*
-   - Base quantitativa direta para balancear equações, identificar reagente limitante/rendimento e resolver problemas de Faraday.
+1. **Etapa 1 — Aulas Guiadas (14 aulas em ordem):**
+   - Comece pelo **Módulo 0** (`0.1` e `0.2`) mesmo que ache básico: entender Metais × Ametais (com o **Hidrogênio tratado como Ametal**) e ler a valência direto pela Tabela Periódica destrava metade das questões de Ligações e Eletroquímica.
+   - Em cada aula, leia a teoria, **abra o Card de Demonstração Interativa** para enxergar o fenômeno acontecendo e, se sobrar dúvida, assista a 1 das **videoaulas selecionadas no YouTube** no fim da aula.
+2. **Etapa 2 — Cola de Prova:**
+   - Após terminar cada módulo, entre na **Cola de Prova**, ative o **Modo Testar Memória (Ocultar)** e teste sua recordação clicando em cada fórmula/macete.
+3. **Etapa 3 — Jogos de Treino (Prática Extra):**
+   - Jogue os **5 mini-jogos** (*Metal ou Ametal?*, *NOX Relâmpago*, *Radar Redox*, *Match Molecular* e *Balanceamento Express*) para ganhar velocidade e reflexo.
+4. **Etapa 4 — Prova Final (Sorteio de 10 Questões):**
+   - Quando se sentir seguro, sorteie **10 questões** do banco de 66! Use os links do diagnóstico final para voltar exatamente às aulas dos erros e sorteie novas provas até manter nota ≥ 8,0.
 
 ---
 
-## 2. Mapeamento de Cobertura dos Slides
+## 2. Mapeamento dos 3 Conjuntos de Slides da Disciplina
 
-### 📘 Conjunto 1 — Ligações Químicas (49 slides)
-- **Slides 2–6:** Camada de valência, gases nobres, Regra do Octeto e os 3 tipos de ligação → *Apostila 1.1 + Lab 1*.
-- **Slides 7–14:** Ligação iônica (`LiF`, `CaCl₂`, `Li₂O`), Ciclo de Born-Haber, metais de transição, exceções **Cr (`3d⁵4s¹`) e Cu (`3d¹⁰4s¹`)**, retículos cristalinos (`NaCl`, `CsCl`, `ZnS`, `CaF₂`) e tabela de Energia de Rede → *Apostila 1.2–1.3 + Cola + Lab 1*.
-- **Slides 15–21:** Ligação covalente, curva de energia do `H₂` (`74 pm`, `−436 kJ/mol`), Lewis, ordem × comprimento × energia, TLV → *Apostila 1.4 + Lab 1 (Curva H₂)*.
-- **Slides 22–33:** Hibridização (`sp³`, `sp²`, `sp`), exceções ao octeto (`PCl₅` `sp³d`, `SF₆` `sp³d²`), ligações `σ`/`π`, ressonância (`SO₃`), ângulos do carbono e modelo **VSEPR** → *Apostila 1.5–1.6 + Lab 2 (Cadeias + 3D VSEPR)*.
-- **Slides 34–40:** TOM, CLOA (interferência construtiva/destrutiva), Ordem de Ligação (`H₂`, `He₂`, `O₂`) e propriedades magnéticas (paramagnético vs diamagnético) → *Apostila 1.7 + Lab 3 (TOM)*.
-- **Slides 41–48:** Teoria de Bandas (`Li`, `Cu`), Nível de Fermi, Band Gap (`Diamante 530`, `Si 106`, `Ge 64 kJ/mol`), semicondutores (`≤ 3 eV`) e efeito da temperatura na condutividade → *Apostila 1.8 + Lab 3 (Bandas)*.
-
-### 📙 Conjunto 2 — Eletroquímica: Pilhas e Eletrólise (34 slides)
-- **Slides 2–9:** Oxidação, redução, agentes redutor/oxidante, 7 regras de NOX e exemplos resolvidos (`Al₂O₃`, `H₃PO₄`, `SO₄²⁻`, `Cr₂O₇²⁻`) → *Apostila 2.1 + Cola + Jogo NOX Relâmpago*.
-- **Slides 10–17:** Pilha de Daniell, ponte salina, notação IUPAC, pilhas naturais e baterias aplicadas (Automotiva 12 V, Li-íon, Ni-Cd, Célula a Combustível) → *Apostila 2.2–2.3 + Lab 4*.
-- **Slides 18–20:** Força eletromotriz (`E°cel`), tabela de potenciais-padrão e exemplos resolvidos (`Cr/Sn` e `Au/Li`) → *Apostila 2.3 + Lab 4 (Monte Sua Pilha)*.
-- **Slides 21–27:** Eletrólise ígnea e aquosa do `NaCl`, recuperação de metais de minérios e lixo eletrônico (computadores), aspectos quantitativos (**Faraday `Q = i·t`**) e 2 exercícios resolvidos (`Fe²⁺` e `Cu²⁺`) → *Apostila 2.4–2.5 + Lab 5*.
-- **Slides 28–33:** Corrosão metálica, morfologia, galvanização/eletrodeposição de ouro em circuitos e **Proteção Catódica** (metal de sacrifício) → *Apostila 2.6 + Lab 5*.
-
-### 📗 Conjunto 3 — Reações Químicas & Estequiometria (21 slides)
-- **Slides 2–10:** Lavoisier, tipos de reações inorgânicas/orgânicas, diagramas de energia (exo/endotérmica), fatores de conversão do mol e balanceamento → *Apostila 3.1 + Lab 6*.
-- **Slides 11–20:** Predições mol/massa/volume (bauxita, pirolusita, sacarose, `SO₂`), reagente limitante, rendimento (tiossulfato e titânio) e entalpia de combustão → *Apostila 3.2 + Lab 6*.
+- **Pré-requisito adicionado (Módulo 0):** Estrutura atômica, valência, cátions/ânions, Tabela Periódica (Metais, Ametais, Hidrogênio simplificado, Gases Nobres, macetes de famílias e eletronegatividade).
+- **Slides de Ligações Químicas (49 slides) → Módulo 1 (`1.1` a `1.6`):** Octeto, Lewis, Iônica, Ciclo de Born-Haber (`LiF`), Energia de Rede, Retículos, Metais de Transição + exceções **Cr/Cu**, Covalente, Curva de Energia `H₂` (`74 pm`, `−436 kJ/mol`), σ/π, Ressonância (`SO₃`), Hibridização (`sp³`, `sp²`, `sp`, `sp³d`, `sp³d²`), VSEPR 3D, TOM (`H₂`, `He₂`, `O₂` paramagnético) e Teoria de Bandas (Metal, `Si`, `Ge`, Diamante + Temperatura).
+- **Slides de Eletroquímica (34 slides) → Módulo 2 (`2.1` a `2.4`):** Oxi-Red, Agentes, 7 regras de NOX + exceções + exercícios do Slide 8, Pilha de Daniell, CRAO, Ponte Salina, IUPAC, Tabela de `E°red`, cálculos de fem (`Cr/Sn`, `Au/Li`), baterias (Automotiva 12 V, Li-íon, Ni-Cd, Combustível), Eletrólise ígnea/aquosa do `NaCl` + fila de descarga, reciclagem de placas de PC, Leis de Faraday (`Q = i·t`, exercícios Slide 27), Corrosão, Galvanização e Proteção Catódica (Metal de Sacrifício).
+- **Slides de Reações & Estequiometria (21 slides) → Módulo 3 (`3.1` e `3.2`):** Lavoisier, MACHO, 4 tipos de reações inorgânicas, diagramas Exo/Endo, Ponte do Mol, Reagente Limitante e Rendimento (bauxita, tiossulfato e titânio resolvidos).
 
 ---
 
-## 3. Notas Técnicas sobre Correções nos Slides Originais
-
-Para evitar confusão durante o estudo, a plataforma adota os valores quimicamente rigorosos e sinaliza pequenos erros tipográficos presentes nos PDFs originais:
-1. **Ressonância (Slide 29 de Ligações):** o título impresso no slide diz *"Ressonância magnética"*, mas a explicação e as figuras do `SO₃` referem-se à **ressonância eletrônica (estruturas de ressonância)** de ligações `π` deslocalizadas.
-2. **Tabela de Potenciais-Padrão (Slide 19 de Eletroquímica):** a semirreação em `−0,44 V` refere-se a `Fe²⁺ + 2e⁻ → Fe` (no slide aparece `Fe³⁺ + 2e⁻`), e a entrada em `−0,40 V` corresponde ao Cádmio (`Cd²⁺ + 2e⁻ → Cd`, no slide aparece `Ca²⁺` repetido).
-3. **Potencial do Estanho (Slide 19 vs Slide 20):** a tabela lista `Sn²⁺/Sn = −0,14 V`, enquanto o exercício do slide 20 usa `−0,13 V` (gerando `E°cel = +0,60 V` ou `+0,61 V` com o Cromo `−0,74 V`). Ambos os valores são explicitados na resolução comentada.
+## 3. Correções Técnicas Aplicadas sobre Pequenos Typos dos Slides Originais
+- **Slide 29 de Ligações:** esclarece que o fenômeno das estruturas do `SO₃` é **ressonância eletrônica** (e não "ressonância magnética" como saiu no título do slide).
+- **Slide 19 de Eletroquímica:** corrige `Fe²⁺ + 2e⁻ → Fe` (`−0,44 V`) e `Cd²⁺ + 2e⁻ → Cd` (`−0,40 V`), que apareciam com pequenos erros gráficos na tabela original.
+- **Slides 19 e 20 (`Sn²⁺/Sn`):** explicita ambos os valores (`−0,14 V` na tabela e `−0,13 V` no exercício, dando `+0,60 V` ou `+0,61 V` com o Cromo).

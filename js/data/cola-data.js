@@ -1,6 +1,32 @@
 window.QuimicaApp = window.QuimicaApp || { data: {}, labs: {}, games: {}, ui: {} };
 
 window.QuimicaApp.data.cola = [
+  /* ===================== BASE: TABELA PERIÓDICA ===================== */
+  {
+    id: 'cola-tabela',
+    category: 'base',
+    theme: 'if',
+    title: 'Tabela Periódica: Metais, Ametais (+H) & Macetes',
+    tag: 'Base Obrigatória',
+    fullSpan: true,
+    html: `
+      <div class="grid-2">
+        <div>
+          <div class="mnemonic-banner">Regra de Ouro: <strong>Esquerda & Centro = <span class="mem-secret">METAIS (doam e<sup>−</sup> → +)</span></strong> &nbsp;|&nbsp; <strong>Canto Sup. Direito + H = <span class="mem-secret">AMETAIS (ganham/compartilham)</span></strong></div>
+          <ul style="font-size:.86rem;margin:6px 0;padding-left:18px;">
+            <li><strong>Nº da Família (1A a 8A)</strong> = <span class="mem-secret">nº de elétrons na Camada de Valência</span>!</li>
+            <li><strong>Hidrogênio (H):</strong> simplifique — trate-o sempre como <span class="mem-secret">AMETAL</span>!</li>
+            <li><strong>Gases Nobres (8A):</strong> já têm <span class="mem-secret">8 e<sup>−</sup> (ou 2 no He)</span> → estáveis.</li>
+            <li><strong>CÁ<u>T</u>ION (+)</strong> = perdeu e<sup>−</sup> | <strong>ÂNION (−)</strong> = ganhou e<sup>−</sup>.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="formula-box amber" style="margin-top:0;">Eletronegatividade (Ametais "fominhas"):<br><span class="mem-secret">F &gt; O &gt; N &gt; Cl &gt; Br &gt; I &gt; S &gt; C &gt; P &gt; H</span><br><small style="font-weight:500;">"Fui Ontem No Clube, Brasil Investiu Só Com Prata Hoje"</small></div>
+          <p style="font-size:.83rem;margin:4px 0 0;"><strong>Cargas fixas da Tabela:</strong> 1A (<span class="mem-secret">+1</span>) | 2A (<span class="mem-secret">+2</span>) | Al (<span class="mem-secret">+3</span>) | 6A (<span class="mem-secret">−2</span>) | 7A (<span class="mem-secret">−1</span>).</p>
+        </div>
+      </div>
+    `
+  },
   /* ===================== LIGAÇÕES QUÍMICAS ===================== */
   {
     id: 'cola-tipos-lig',

@@ -1,6 +1,6 @@
 window.QuimicaApp = window.QuimicaApp || { data: {}, labs: {}, games: {}, ui: {} };
 
-// Polyfill para CanvasRenderingContext2D.roundRect em navegadores mais antigos
+// Polyfill para CanvasRenderingContext2D.roundRect em navegadores antigos
 if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
   CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
     const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -17,139 +17,216 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
 (function () {
   const App = window.QuimicaApp;
 
-  let currentView = 'trilha';
-  let activeLabKey = null;
-  let activeGameKey = 'nox';
-  let currentSprintMode = 'sprint';
+  let currentView = 'aulas'; // 'aulas' | 'cola' | 'jogos' | 'prova'
+  let activeLessonId = localStorage.getItem('qpro_current_lesson') || 'aula-0-1';
+  let doneLessons = JSON.parse(localStorage.getItem('qpro_done_lessons') || '[]');
+  let activeGameKey = 'tabela';
   let colaFilter = 'all';
   let memoryHide = false;
-  let completedNodes = JSON.parse(localStorage.getItem('qpro_done_nodes') || '[]');
+  let openDemoKey = null;
 
-  /* ========================================================================
-     PROGRESSO (localStorage)
-     ======================================================================== */
-  function saveProgress() {
-    localStorage.setItem('qpro_done_nodes', JSON.stringify(completedNodes));
-    updateProgressBar();
+  function getAllLessonsFlat() {
+    const list = [];
+    App.data.modules.forEach(mod => {
+      mod.lessons.forEach(les => list.push({ ...les, modTitle: mod.title, modNum: mod.num, modTheme: mod.theme }));
+    });
+    return list;
   }
 
-  function updateProgressBar() {
-    const allBranches = App.data.trilha.modules.flatMap(m => m.branches);
-    const pct = allBranches.length ? Math.round((completedNodes.length / allBranches.length) * 100) : 0;
-    const fill = document.getElementById('global-progress-fill');
-    const txt = document.getElementById('global-progress-text');
-    if (fill) fill.style.width = `${pct}%`;
-    if (txt) txt.textContent = `${completedNodes.length}/${allBranches.length} (${pct}%)`;
+  function saveDoneLessons() {
+    localStorage.setItem('qpro_done_lessons', JSON.stringify(doneLessons));
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const flat = getAllLessonsFlat();
+    const pct = flat.length ? Math.round((doneLessons.length / flat.length) * 100) : 0;
+    const fill1 = document.getElementById('course-progress-fill');
+    const txt1 = document.getElementById('course-progress-text');
+    const ribbonBar = document.getElementById('top-ribbon-progress');
+    if (fill1) fill1.style.width = `${pct}%`;
+    if (txt1) txt1.textContent = `${doneLessons.length}/${flat.length} aulas (${pct}%)`;
+    if (ribbonBar) ribbonBar.style.width = `${pct}%`;
   }
 
   /* ========================================================================
-     1. TRILHA CONSTRUÍDA (MÉTODO MENDEL -> RAMIFICAÇÕES)
+     1. CURSO GUIADO (SIDEBAR DE AULAS + LEITOR ROBUSTO + DEMOS EM MODAL)
      ======================================================================== */
-  function renderTrilha() {
-    const container = document.getElementById('trilha-content');
-    const sprint = App.data.trilha.sprints[currentSprintMode];
-
-    const sprintHtml = `
-      <div class="sprint-card">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-          <div>
-            <h3 style="margin:0;font-size:1.08rem;">🧭 ${sprint.title}</h3>
-            <p style="margin:4px 0 0;font-size:.86rem;color:var(--text-secondary);">${sprint.desc}</p>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button class="btn btn-sm ${currentSprintMode === 'sprint' ? 'btn-amber' : ''}" data-smode="sprint">⚡ Sprint 1h30</button>
-            <button class="btn btn-sm ${currentSprintMode === 'completo' ? 'btn-primary' : ''}" data-smode="completo">🧱 Completo 4h+</button>
-          </div>
-        </div>
-        <div class="sprint-steps">
-          ${sprint.steps.map((st, i) => `
-            <div class="sprint-step" data-sstep="${i}">
-              <div class="sprint-step-num">${st.num}</div>
-              <h4>${st.title}</h4>
-              <p>${st.desc}</p>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-
-    const modulesHtml = App.data.trilha.modules.map(mod => {
-      const doneInMod = mod.branches.filter(b => completedNodes.includes(b.id)).length;
-      const pillCls = mod.theme === 'lig' ? 'pill-lig' : mod.theme === 'ele' ? 'pill-ele' : 'pill-est';
-      const rootCls = mod.theme === 'lig' ? '' : mod.theme;
-
+  function renderCourseSidebar() {
+    const toc = document.getElementById('course-toc-scroll');
+    toc.innerHTML = App.data.modules.map(mod => {
+      const doneMod = mod.lessons.filter(l => doneLessons.includes(l.id)).length;
       return `
-        <div class="tree-module">
-          <div class="card-header">
-            <div>
-              <span class="pill ${pillCls}" style="margin-bottom:6px;">${mod.badge}</span>
-              <h3 style="margin:0;font-size:1.25rem;">${mod.title}</h3>
-            </div>
-            <span class="hud-stat">✓ ${doneInMod}/${mod.branches.length} dominados</span>
+        <div class="mod-group">
+          <div class="mod-group-title">
+            <span>${mod.num} • ${mod.title.split('(')[0].trim()}</span>
+            <span>${doneMod}/${mod.lessons.length}</span>
           </div>
-
-          <div class="tree-root ${rootCls}">
-            <div class="tree-root-tag" style="color:var(--accent-${mod.theme});">🌱 ${mod.rootTag}</div>
-            <h4 style="margin:0 0 6px;font-size:1.05rem;">${mod.rootTitle}</h4>
-            <p style="margin:0;font-size:.88rem;color:var(--text-secondary);">${mod.rootText}</p>
-          </div>
-
-          <div class="tree-branches">
-            ${mod.branches.map(br => {
-              const isDone = completedNodes.includes(br.id);
-              return `
-                <div class="branch-node ${isDone ? 'done' : ''}" id="node-${br.id}">
-                  <div class="branch-top">
-                    <h4>${br.title}</h4>
-                    <button class="check-btn" data-toggle-done="${br.id}" title="Marcar tópico como estudado">${isDone ? '✓' : ''}</button>
-                  </div>
-                  <p>${br.summary}</p>
-                  <div class="branch-why"><strong>🔗 Da base:</strong> ${br.why}</div>
-                  <div class="branch-actions">
-                    <button class="btn btn-sm" data-go="teoria:${br.theoryId}">📖 Ler</button>
-                    <button class="btn btn-sm btn-primary" data-go="labs:${br.labId}">🔬 Animar</button>
-                    <button class="btn btn-sm" data-go="cola:${br.colaId}">📋 Cola</button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
+          ${mod.lessons.map(les => {
+            const isDone = doneLessons.includes(les.id);
+            const isActive = les.id === activeLessonId;
+            return `
+              <button class="lesson-nav-btn ${isDone ? 'done' : ''} ${isActive ? 'active' : ''}" data-lesson="${les.id}">
+                <span class="lesson-status-dot">${isDone ? '✓' : les.code}</span>
+                <span>${les.title}</span>
+              </button>
+            `;
+          }).join('')}
         </div>
       `;
     }).join('');
 
-    container.innerHTML = sprintHtml + modulesHtml;
-
-    container.querySelectorAll('[data-smode]').forEach(btn => {
+    toc.querySelectorAll('[data-lesson]').forEach(btn => {
       btn.addEventListener('click', () => {
-        currentSprintMode = btn.dataset.smode;
-        renderTrilha();
+        openLesson(btn.dataset.lesson);
+        closeMobileDrawer();
       });
     });
+  }
 
-    container.querySelectorAll('[data-sstep]').forEach(el => {
-      el.addEventListener('click', () => {
-        const st = sprint.steps[Number(el.dataset.sstep)];
-        App.navigate(st.action.view, st.action.sub);
-      });
-    });
+  function openLesson(lessonId) {
+    const flat = getAllLessonsFlat();
+    let idx = flat.findIndex(l => l.id === lessonId);
+    if (idx < 0) idx = 0;
 
-    container.querySelectorAll('[data-toggle-done]').forEach(btn => {
+    const les = flat[idx];
+    activeLessonId = les.id;
+    localStorage.setItem('qpro_current_lesson', les.id);
+
+    const prevLes = idx > 0 ? flat[idx - 1] : null;
+    const nextLes = idx < flat.length - 1 ? flat[idx + 1] : null;
+    const isDone = doneLessons.includes(les.id);
+    const pillCls = les.modTheme === 'if' ? 'pill-if' : les.modTheme === 'lig' ? 'pill-lig' : les.modTheme === 'ele' ? 'pill-ele' : 'pill-est';
+
+    const videosHtml = les.videos && les.videos.length ? `
+      <div class="yt-section">
+        <h4 class="yt-section-title">🎬 Videoaulas Selecionadas no YouTube (Aprofunde ou Revise Ouvindo)</h4>
+        <div class="yt-grid">
+          ${les.videos.map(v => `
+            <a class="yt-card" href="${v.url}" target="_blank" rel="noopener noreferrer">
+              <span class="yt-play-icon">▶</span>
+              <span class="yt-meta">
+                <div class="yt-title">${v.title}</div>
+                <div class="yt-channel">${v.channel} • ⏱️ ${v.dur}</div>
+              </span>
+            </a>
+          `).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    const reader = document.getElementById('lesson-reader');
+    reader.innerHTML = `
+      <div class="lesson-header">
+        <div class="lesson-meta-row">
+          <span class="pill ${pillCls}">${les.modNum} • ${les.modTitle}</span>
+          <span class="pill" style="background:#fff;border-color:var(--border-subtle);color:var(--text-muted);">Aula ${idx + 1} de ${flat.length}</span>
+          <span class="pill" style="background:#fff;border-color:var(--border-subtle);color:var(--text-muted);">⏱️ ${les.duration}</span>
+          ${isDone ? `<span class="pill pill-if">✓ Concluída</span>` : ''}
+        </div>
+        <h2>${les.code} — ${les.title}</h2>
+        <p class="lesson-subtitle">${les.subtitle}</p>
+      </div>
+
+      <div class="lesson-body">
+        ${les.html}
+        ${videosHtml}
+      </div>
+
+      <div class="lesson-footer">
+        <button class="btn" id="btn-prev-lesson" ${!prevLes ? 'disabled' : ''}>
+          ${prevLes ? `← Aula ${prevLes.code}` : '← Início do Curso'}
+        </button>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn ${isDone ? '' : 'btn-emerald'}" id="btn-toggle-lesson-done">
+            ${isDone ? '↺ Desmarcar Concluída' : '✓ Marcar Aula como Concluída'}
+          </button>
+          ${nextLes
+            ? `<button class="btn btn-if" id="btn-next-lesson">Concluir e Ir para ${nextLes.code} →</button>`
+            : `<button class="btn btn-indigo" id="btn-finish-course">🎮 Ir para os Jogos de Treino →</button>`
+          }
+        </div>
+      </div>
+    `;
+
+    // Bind interactive demo cards inside the lesson!
+    reader.querySelectorAll('[data-open-demo]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const id = btn.dataset.toggleDone;
-        if (completedNodes.includes(id)) completedNodes = completedNodes.filter(x => x !== id);
-        else completedNodes.push(id);
-        saveProgress();
-        renderTrilha();
+        openDemoModal(btn.dataset.openDemo, btn.dataset.demoTitle, btn.dataset.demoSub);
       });
     });
 
-    container.querySelectorAll('[data-go]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const [view, sub] = btn.dataset.go.split(':');
-        App.navigate(view, sub);
+    if (prevLes) {
+      reader.querySelector('#btn-prev-lesson').addEventListener('click', () => {
+        openLesson(prevLes.id);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
+    }
+
+    reader.querySelector('#btn-toggle-lesson-done').addEventListener('click', () => {
+      if (doneLessons.includes(les.id)) doneLessons = doneLessons.filter(x => x !== les.id);
+      else doneLessons.push(les.id);
+      saveDoneLessons();
+      openLesson(les.id);
     });
+
+    const nextBtn = reader.querySelector('#btn-next-lesson');
+    if (nextBtn && nextLes) {
+      nextBtn.addEventListener('click', () => {
+        if (!doneLessons.includes(les.id)) {
+          doneLessons.push(les.id);
+          saveDoneLessons();
+        }
+        openLesson(nextLes.id);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    const finBtn = reader.querySelector('#btn-finish-course');
+    if (finBtn) {
+      finBtn.addEventListener('click', () => {
+        if (!doneLessons.includes(les.id)) {
+          doneLessons.push(les.id);
+          saveDoneLessons();
+        }
+        App.navigate('jogos', 'tabela');
+      });
+    }
+
+    renderCourseSidebar();
+  }
+
+  /* ========================================================================
+     MODAL AMPLO DE DEMONSTRAÇÃO (ABRE SOBRE A AULA — NUNCA PRENDE O USUÁRIO!)
+     ======================================================================== */
+  function openDemoModal(labKey, title, subTab) {
+    if (!App.labs[labKey]) return;
+    closeDemoModal();
+
+    openDemoKey = labKey;
+    const backdrop = document.getElementById('demo-modal-backdrop');
+    const titleEl = document.getElementById('demo-modal-title');
+    const host = document.getElementById('demo-modal-body');
+
+    titleEl.textContent = title || '🔬 Demonstração Interativa';
+    host.innerHTML = '';
+    backdrop.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    App.labs[labKey].mount(host, subTab);
+  }
+
+  function closeDemoModal() {
+    if (openDemoKey && App.labs[openDemoKey] && typeof App.labs[openDemoKey].unmount === 'function') {
+      App.labs[openDemoKey].unmount();
+    }
+    openDemoKey = null;
+    const backdrop = document.getElementById('demo-modal-backdrop');
+    const host = document.getElementById('demo-modal-body');
+    if (backdrop) backdrop.classList.remove('open');
+    if (host) host.innerHTML = '';
+    document.body.style.overflow = '';
   }
 
   /* ========================================================================
@@ -161,7 +238,7 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
 
     grid.className = `cola-grid ${memoryHide ? 'hide-memory' : ''}`;
     grid.innerHTML = items.map(c => {
-      const pillCls = c.theme === 'lig' ? 'pill-lig' : c.theme === 'ele' ? 'pill-ele' : c.theme === 'tom' ? 'pill-tom' : 'pill-est';
+      const pillCls = c.theme === 'if' ? 'pill-if' : c.theme === 'lig' ? 'pill-lig' : c.theme === 'ele' ? 'pill-ele' : c.theme === 'tom' ? 'pill-tom' : 'pill-est';
       return `
         <article class="cola-card ${c.theme} ${c.fullSpan ? 'full-span' : ''}" id="${c.id}">
           <h3>
@@ -173,7 +250,6 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
       `;
     }).join('');
 
-    // Click to reveal individual secret in memory mode
     grid.querySelectorAll('.mem-secret').forEach(el => {
       el.addEventListener('click', () => {
         if (memoryHide) el.classList.toggle('revealed');
@@ -182,111 +258,44 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
   }
 
   /* ========================================================================
-     3. APOSTILA ENXUTA (TEORIA SÉRIA)
-     ======================================================================== */
-  function renderTeoria() {
-    const toc = document.getElementById('theory-toc');
-    const body = document.getElementById('theory-body');
-    const chapters = App.data.teoria.chapters;
-
-    toc.innerHTML = `<h4>Índice Rápido</h4>` + chapters.map(ch => `
-      <div style="font-size:.74rem;font-weight:800;color:var(--accent-${ch.theme});margin:12px 0 4px;padding:0 6px;">${ch.title}</div>
-      ${ch.sections.map(s => `<button class="toc-link" data-sec="${s.id}">${s.title}</button>`).join('')}
-    `).join('');
-
-    body.innerHTML = chapters.map(ch => `
-      <div style="margin-bottom:28px;">
-        <h2 style="margin:0 0 14px;font-size:1.45rem;border-bottom:2px solid var(--border);padding-bottom:8px;color:var(--accent-${ch.theme});">${ch.title}</h2>
-        ${ch.sections.map(s => `
-          <article class="theory-article" id="${s.id}">
-            <h3>
-              <span>${s.title}</span>
-              <span class="pill pill-${ch.theme}">${s.badge}</span>
-              ${s.labLink ? `<button class="btn btn-sm btn-primary" style="margin-left:auto;" data-openlab="${s.labLink}">🔬 Abrir Animação</button>` : ''}
-            </h3>
-            ${s.html}
-          </article>
-        `).join('')}
-      </div>
-    `).join('');
-
-    toc.querySelectorAll('[data-sec]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = document.getElementById(btn.dataset.sec);
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
-
-    body.querySelectorAll('[data-openlab]').forEach(btn => {
-      btn.addEventListener('click', () => App.navigate('labs', btn.dataset.openlab));
-    });
-  }
-
-  /* ========================================================================
-     4. LABORATÓRIOS ANIMADOS (MOUNT / UNMOUNT LIMPO)
-     ======================================================================== */
-  function openLab(labKey) {
-    if (!App.labs[labKey]) labKey = 'ligacoes';
-    if (activeLabKey && App.labs[activeLabKey] && activeLabKey !== labKey) {
-      App.labs[activeLabKey].unmount();
-    }
-    activeLabKey = labKey;
-
-    document.querySelectorAll('#lab-tabs .tab-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.lab === labKey);
-    });
-
-    const host = document.getElementById('lab-host');
-    App.labs[labKey].mount(host);
-  }
-
-  function unmountActiveLab() {
-    if (activeLabKey && App.labs[activeLabKey]) {
-      App.labs[activeLabKey].unmount();
-      activeLabKey = null;
-    }
-  }
-
-  /* ========================================================================
-     5. JOGOS & SIMULADO
+     3. JOGOS DE TREINO (COISA EXTRA DEPOIS DA TEORIA!)
      ======================================================================== */
   function openGame(gameKey) {
-    activeGameKey = gameKey || 'nox';
+    activeGameKey = gameKey || 'tabela';
     document.querySelectorAll('#game-tabs .tab-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.game === activeGameKey);
     });
     const host = document.getElementById('game-host');
-    if (activeGameKey === 'simulado') {
-      App.games.simulado.renderSetup(host);
-    } else {
-      App.games.minigames.start(host, activeGameKey);
-    }
+    App.games.minigames.start(host, activeGameKey);
   }
 
   /* ========================================================================
-     NAVEGAÇÃO GLOBAL & BUSCA RÁPIDA
+     4. PROVA FINAL (ETAPA FINAL — SORTEIO DE 10 QUESTÕES!)
+     ======================================================================== */
+  function openProva() {
+    const host = document.getElementById('prova-host');
+    App.games.simulado.renderSetup(host);
+  }
+
+  /* ========================================================================
+     NAVEGAÇÃO GLOBAL (4 ETAPAS CLARAS) & BUSCA RÁPIDA
      ======================================================================== */
   App.navigate = function (view, subTarget) {
-    if (currentView === 'labs' && view !== 'labs') {
-      unmountActiveLab();
-    }
+    closeDemoModal();
     currentView = view;
 
     document.querySelectorAll('.view-section').forEach(sec => {
       sec.classList.toggle('active', sec.id === `view-${view}`);
     });
-    document.querySelectorAll('.sidebar .nav-btn').forEach(btn => {
+    document.querySelectorAll('.stage-tab').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.view === view);
     });
 
-    // Close mobile sidebar
-    document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('sidebar-backdrop').classList.remove('open');
+    closeMobileDrawer();
 
-    if (view === 'labs') {
-      openLab(subTarget || activeLabKey || 'ligacoes');
-    } else if (view === 'jogos') {
-      openGame(subTarget || activeGameKey || 'nox');
+    if (view === 'aulas') {
+      if (subTarget) openLesson(subTarget);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (view === 'cola') {
       if (subTarget) {
         colaFilter = 'all';
@@ -296,27 +305,33 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
           const el = document.getElementById(subTarget);
           if (el) {
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            el.style.boxShadow = '0 0 0 3px var(--accent-ele)';
+            el.style.boxShadow = '0 0 0 4px rgba(21,128,61,0.35)';
             setTimeout(() => el.style.boxShadow = '', 1800);
           }
-        }, 80);
+        }, 70);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-    } else if (view === 'teoria' && subTarget) {
-      setTimeout(() => {
-        const el = document.getElementById(subTarget);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    } else {
+    } else if (view === 'jogos') {
+      openGame(subTarget || activeGameKey);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'prova') {
+      openProva();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
+  function closeMobileDrawer() {
+    const sb = document.getElementById('course-sidebar');
+    const bd = document.getElementById('sidebar-backdrop');
+    if (sb) sb.classList.remove('open');
+    if (bd) bd.classList.remove('open');
+  }
+
   function buildSearchIndex() {
     const idx = [];
+    getAllLessonsFlat().forEach(l => idx.push({ title: `${l.code} — ${l.title}`, sub: `Aula • ${l.modTitle}`, text: (l.title + ' ' + l.subtitle + ' ' + l.html).toLowerCase(), view: 'aulas', target: l.id }));
     App.data.cola.forEach(c => idx.push({ title: c.title, sub: `Cola de Prova • ${c.tag}`, text: (c.title + ' ' + c.html).toLowerCase(), view: 'cola', target: c.id }));
-    App.data.teoria.chapters.forEach(ch => {
-      ch.sections.forEach(s => idx.push({ title: s.title, sub: `Apostila • ${ch.title}`, text: (s.title + ' ' + s.html).toLowerCase(), view: 'teoria', target: s.id }));
-    });
     App.data.trilha.glossary.forEach(g => idx.push({ title: g.term, sub: `Glossário • ${g.cat}`, text: (g.term + ' ' + g.def).toLowerCase(), view: 'glossary', target: g.term }));
     return idx;
   }
@@ -327,7 +342,7 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
     const items = App.data.trilha.glossary.filter(g => !q || g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q));
     list.innerHTML = items.map(g => `
       <div class="glossary-item">
-        <div class="glossary-term">${g.term} <span class="pill pill-lig" style="margin-left:6px;">${g.cat}</span></div>
+        <div class="glossary-term">${g.term} <span class="pill pill-if" style="margin-left:6px;">${g.cat}</span></div>
         <div class="glossary-def">${g.def}</div>
       </div>
     `).join('') || '<p style="color:var(--text-muted);">Nenhum termo encontrado.</p>';
@@ -337,26 +352,15 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
      BOOT
      ======================================================================== */
   document.addEventListener('DOMContentLoaded', () => {
-    // Theme restore
-    if (localStorage.getItem('qpro_theme') === 'light') {
-      document.body.classList.add('theme-light');
-      document.getElementById('btn-theme').textContent = '🌙 Escuro';
-    }
-
-    renderTrilha();
+    renderCourseSidebar();
+    openLesson(activeLessonId);
     renderCola();
-    renderTeoria();
     renderGlossary();
-    updateProgressBar();
+    updateProgress();
 
-    // Sidebar nav
-    document.querySelectorAll('.sidebar .nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => App.navigate(btn.dataset.view, btn.dataset.sub));
-    });
-
-    // Lab tabs
-    document.querySelectorAll('#lab-tabs .tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => openLab(btn.dataset.lab));
+    // Top stage tabs
+    document.querySelectorAll('.stage-tab').forEach(btn => {
+      btn.addEventListener('click', () => App.navigate(btn.dataset.view));
     });
 
     // Game tabs
@@ -364,7 +368,7 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
       btn.addEventListener('click', () => openGame(btn.dataset.game));
     });
 
-    // Cola toolbar controls
+    // Cola toolbar
     document.querySelectorAll('[data-cfilter]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-cfilter]').forEach(b => b.classList.remove('active'));
@@ -378,31 +382,33 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
     memBtn.addEventListener('click', () => {
       memoryHide = !memoryHide;
       memBtn.textContent = memoryHide ? '👁️ Mostrar Tudo' : '🧠 Modo Testar Memória (Ocultar)';
-      memBtn.className = memoryHide ? 'btn btn-sm btn-emerald' : 'btn btn-sm btn-amber';
+      memBtn.className = memoryHide ? 'btn btn-sm btn-if' : 'btn btn-sm btn-amber';
       renderCola();
     });
 
     document.getElementById('btn-print-cola').addEventListener('click', () => window.print());
 
-    // Theme toggle
-    document.getElementById('btn-theme').addEventListener('click', (e) => {
-      document.body.classList.toggle('theme-light');
-      const isLight = document.body.classList.contains('theme-light');
-      localStorage.setItem('qpro_theme', isLight ? 'light' : 'dark');
-      e.target.textContent = isLight ? '🌙 Escuro' : '☀️ Claro';
+    // Demo modal close
+    document.getElementById('btn-close-demo').addEventListener('click', closeDemoModal);
+    document.getElementById('demo-modal-backdrop').addEventListener('click', e => {
+      if (e.target.id === 'demo-modal-backdrop') closeDemoModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeDemoModal();
+        document.getElementById('glossary-modal').classList.remove('open');
+      }
     });
 
-    // Mobile sidebar
-    const sidebar = document.getElementById('sidebar');
-    const backdrop = document.getElementById('sidebar-backdrop');
+    // Mobile lesson drawer
+    const sb = document.getElementById('course-sidebar');
+    const bd = document.getElementById('sidebar-backdrop');
     document.getElementById('btn-mobile-menu').addEventListener('click', () => {
-      sidebar.classList.toggle('open');
-      backdrop.classList.toggle('open');
+      App.navigate('aulas');
+      sb.classList.toggle('open');
+      bd.classList.toggle('open');
     });
-    backdrop.addEventListener('click', () => {
-      sidebar.classList.remove('open');
-      backdrop.classList.remove('open');
-    });
+    bd.addEventListener('click', closeMobileDrawer);
 
     // Glossary modal
     const modal = document.getElementById('glossary-modal');
@@ -427,11 +433,11 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
       if (q.length < 2) { sRes.classList.remove('open'); return; }
       const hits = searchIdx.filter(it => it.text.includes(q)).slice(0, 8);
       if (!hits.length) {
-        sRes.innerHTML = `<div class="search-item"><span class="search-item-sub">Nenhum conceito encontrado para "${q}"</span></div>`;
+        sRes.innerHTML = `<div class="search-item"><div class="search-item-sub">Nenhum conceito encontrado para "${q}"</div></div>`;
       } else {
         sRes.innerHTML = hits.map((h, i) => `
           <div class="search-item" data-sidx="${i}">
-            <div class="search-item-title"><span>${h.title}</span></div>
+            <div class="search-item-title">${h.title}</div>
             <div class="search-item-sub">${h.sub}</div>
           </div>
         `).join('');
