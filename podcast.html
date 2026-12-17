@@ -93,12 +93,12 @@
       <img src="assets/logo-ifsuldeminas.svg" alt="IFSULDEMINAS">
       <div class="if-brand-text">
         <h1>Podcast: Química do Zero</h1>
-        <span>Conversa Leigo + Mestra • 26 min</span>
+        <span>Vozes Naturais (Gemini 3.8 TTS) • 22 min</span>
       </div>
     </div>
     <div class="topbar-right">
       <a href="index.html" class="btn btn-sm">📖 Voltar para o Site</a>
-      <a href="podcast_quimica_do_zero.mp3" download class="btn btn-if btn-sm">⬇️ Baixar MP3</a>
+      <a href="podcast_quimica_do_zero.mp3?v=2" download="podcast_quimica_do_zero.mp3" class="btn btn-if btn-sm">⬇️ Baixar MP3</a>
     </div>
   </header>
 
@@ -115,8 +115,8 @@
         <span class="pill pill-ele" id="now-playing">Capítulo 1 • 00:00</span>
       </div>
 
-      <audio id="pod-audio" class="pod-audio" controls preload="metadata" src="podcast_quimica_do_zero.mp3">
-        Seu navegador não suporta áudio HTML5. <a href="podcast_quimica_do_zero.mp3" download>Baixe o MP3 aqui</a>.
+      <audio id="pod-audio" class="pod-audio" controls preload="metadata" src="podcast_quimica_do_zero.mp3?v=2">
+        Seu navegador não suporta áudio HTML5. <a href="podcast_quimica_do_zero.mp3?v=2" download>Baixe o MP3 aqui</a>.
       </audio>
 
       <div class="speed-row">
@@ -126,10 +126,10 @@
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span style="font-size:.8rem;font-weight:800;color:var(--text-muted);">Velocidade:</span>
-          <button class="preset-btn active" data-rate="1">1.0× (26 min)</button>
-          <button class="preset-btn" data-rate="1.25">1.25× (21 min)</button>
-          <button class="preset-btn" data-rate="1.5">1.5× (17 min)</button>
-          <button class="preset-btn" data-rate="1.75">1.75× (15 min)</button>
+          <button class="preset-btn active" data-rate="1">1.0× (23 min)</button>
+          <button class="preset-btn" data-rate="1.25">1.25× (18 min)</button>
+          <button class="preset-btn" data-rate="1.5">1.5× (15 min)</button>
+          <button class="preset-btn" data-rate="1.75">1.75× (13 min)</button>
         </div>
       </div>
     </section>
@@ -142,13 +142,13 @@
 
   <script>
     const CHAPTERS = [
-      { sec: 0,    label: '00:00', title: '1. O Átomo por Dentro (Sem Terrorismo)', desc: 'Analogia do prédio, camada de valência (cobertura) e por que perder boleto negativo vira Cátion (+).' },
-      { sec: 167,  label: '02:47', title: '2. Tabela Periódica: Metais, Ametais e Hidrogênio', desc: 'Esquerda doa, canto direito puxa, Gases Nobres aposentados e o Hidrogênio simplificado como Ametal.' },
-      { sec: 350,  label: '05:50', title: '3. Os 3 Tipos de Ligação e a Verdade sobre os Joules', desc: 'Desmistificando Born-Haber (+520 / −1017 kJ), Iônica, Covalente, curva do H₂, Metálica e exceções Cr/Cu.' },
-      { sec: 648,  label: '10:48', title: '4. Balões 3D (VSEPR), Cabo de Guerra (TOM) e Semicondutores', desc: 'sp/sp²/sp³, sigma/pi, por que He₂ não existe, O₂ no ímã e Band Gap de Metal vs Silício sob temperatura.' },
-      { sec: 972,  label: '16:12', title: '5. Eletroquímica do Zero — NOX, Oxi-Red e CRAO', desc: 'NOX como conta de somar, o ladrão de elétrons (Agente Oxidante/Redutor) e a regra universal CRAO.' },
-      { sec: 1139, label: '18:59', title: '6. Pilhas (Daniell), Voltagem e Metal de Sacrifício', desc: 'Ranking de potenciais (Maior − Menor), por que a ponte salina é obrigatória e proteção do ferro com Mg/Zn.' },
-      { sec: 1359, label: '22:39', title: '7. Eletrólise, Pedágio de Faraday (Q = i·t) e Reta Final', desc: 'Inversão dos polos, NaCl fundido vs água, pedágio de 96.500 C e revisão final para ir tranquilo à prova.' }
+      { sec: 0,    label: '00:00', title: '1. O Átomo por Dentro (Sem Terrorismo)', desc: 'Analogia do prédio, camada de valência (cobertura) e o boleto negativo que explica Cátion (+) e Ânion (−).' },
+      { sec: 168,  label: '02:48', title: '2. Tabela Periódica: Metais, Ametais e o Hidrogênio', desc: 'Esquerda/centro = Metais que doam; canto direito + Hidrogênio = Ametais; Gases Nobres aposentados e colunas.' },
+      { sec: 348,  label: '05:48', title: '3. Os 3 Tipos de Ligação e a Verdade sobre os Joules', desc: 'Desmistificando Born-Haber (+520 / −1017 kJ), Iônica, Covalente, curva do H₂, Metálica e exceções Cr/Cu.' },
+      { sec: 570,  label: '09:30', title: '4. Balões 3D (VSEPR), Cabo de Guerra (TOM) e Semicondutores', desc: 'sp/sp²/sp³, sigma/pi, por que He₂ não existe, O₂ no ímã e Band Gap de Metal vs Silício sob temperatura.' },
+      { sec: 825,  label: '13:45', title: '5. Eletroquímica do Zero: NOX, Oxi-Red e a Regra CRAO', desc: 'NOX como conta de somar, o ladrão de elétrons (Agente Oxidante/Redutor) e a regra universal CRAO.' },
+      { sec: 989,  label: '16:29', title: '6. Pilhas (Daniell), Voltagem e Metal de Sacrifício', desc: 'Ranking de potenciais (Maior − Menor), por que a ponte salina é obrigatória e proteção do ferro com Mg/Zn.' },
+      { sec: 1180, label: '19:40', title: '7. Eletrólise, o Pedágio de Faraday (Q = i·t) e Reta Final', desc: 'Inversão dos polos, NaCl fundido vs água, pedágio de 96.500 C e revisão final pra dormir tranquilo.' }
     ];
 
     const audio = document.getElementById('pod-audio');
